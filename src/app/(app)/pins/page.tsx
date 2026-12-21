@@ -185,6 +185,7 @@ export default function PinsPage() {
         {pins.map((pin, i) => (
           <div
             key={pin.id}
+            className="pin-card"
             draggable
             tabIndex={0}
             aria-label={`${pin.name}, position ${i + 1} of ${pins.length}. Alt plus arrow keys to move.`}
@@ -195,7 +196,6 @@ export default function PinsPage() {
             onDrop={(e) => handleDrop(e, i)}
             style={{
               background: "var(--bg-surface)",
-              border: "1px solid var(--border-subtle)",
               borderRadius: "var(--radius-lg)",
               padding: "20px 24px",
               cursor: "grab",
@@ -207,8 +207,6 @@ export default function PinsPage() {
               justifyContent: "space-between",
               userSelect: "none"
             }}
-            onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "var(--border-default)")}
-            onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.borderColor = "var(--border-subtle)")}
           >
             <div style={{ position: "absolute", top: 22, left: 8, color: "var(--text-muted)" }}>
               <GripVertical size={14} />
@@ -406,10 +404,9 @@ function AddPinModal({
               style={{ 
                 width: "100%", textAlign: "left", padding: "12px 16px", borderRadius: 12, 
                 display: "flex", flexDirection: "column", gap: 4,
-                transition: "all var(--transition-fast)", background: "transparent"
+                transition: "all var(--transition-fast)"
               }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLElement).style.background = "var(--bg-hover)")}
-              onMouseLeave={(e) => ((e.currentTarget as HTMLElement).style.background = "transparent")}
+              className="pin-option"
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-sm)", fontWeight: 600, color: "var(--text-primary)" }}>{repo.name}</span>

@@ -107,7 +107,13 @@ export function Sidebar({ currentPath, onClose, isCollapsed = false }: SidebarPr
           <div className="sidebar__user">
             {session.user.image && (
               // eslint-disable-next-line @next/next/no-img-element -- 28px GitHub avatar, already sized by GitHub
-              <img src={session.user.image} alt="" width={28} height={28} />
+              <img
+                src={session.user.image}
+                // Decorative next to the name; when collapsed the avatar stands in for it
+                alt={isCollapsed ? `${session.user.name ?? "Your"} profile picture` : ""}
+                width={28}
+                height={28}
+              />
             )}
             {!isCollapsed && <span>{session.user.name}</span>}
             <button

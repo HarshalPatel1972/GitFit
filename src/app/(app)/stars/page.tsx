@@ -329,14 +329,7 @@ export default function StarsPage() {
           <button
             onClick={handleBulkUnstar}
             disabled={bulkLoading}
-            style={{
-              display: "flex", alignItems: "center", gap: 5,
-              padding: "6px 14px", fontSize: "var(--text-sm)", fontWeight: 600,
-              color: "var(--accent-primary)", borderRadius: "var(--radius-md)",
-              transition: "all var(--transition-fast)", opacity: bulkLoading ? 0.5 : 1,
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = "var(--accent-glow)")}
-            onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+            className="stars-bulk__unstar"
           >
             <Star size={15} /> Unstar Selected
           </button>
@@ -359,90 +352,68 @@ function StarCard({
   onToggle: (e: React.MouseEvent) => void; delay?: number;
 }) {
   return (
-    <div
+    <article
       onClick={onToggle}
-      style={{
-        background: "var(--bg-surface)",
-        border: `1px solid ${isSelected ? "var(--border-strong)" : "var(--border-subtle)"}`,
-        borderRadius: "var(--radius-lg)", padding: "16px 20px", cursor: "pointer",
-        transition: "all var(--transition-base)",
-        boxShadow: isSelected ? "var(--shadow-glow)" : "none",
-        animation: delay ? `fadeInUp 250ms ease-out ${delay}ms both` : undefined,
-      }}
-      onMouseEnter={(e) => {
-        if (!isSelected) {
-          e.currentTarget.style.borderColor = "var(--border-default)"
-          e.currentTarget.style.transform = "translateY(-1px)"
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (!isSelected) {
-          e.currentTarget.style.borderColor = "var(--border-subtle)"
-          e.currentTarget.style.transform = "translateY(0)"
-        }
-      }}
+      className={`star-card ${delay ? "star-card--animated" : ""} ${isSelected ? "is-selected" : ""}`}
+      style={delay ? { animationDelay: `${delay}ms` } : undefined}
     >
-      <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-        {showCheckbox && (
-          <div style={{
-            width: 18, height: 18, borderRadius: "var(--radius-sm)", flexShrink: 0, marginTop: 2,
-            border: `2px solid ${isSelected ? "var(--accent-primary)" : "var(--border-default)"}`,
-            background: isSelected ? "var(--accent-primary)" : "transparent",
-            display: "flex", alignItems: "center", justifyContent: "center",
+      {/* A real checkbox control, so keyboard and screen reader users can select stars too.
+          Outside selection mode it stays out of sight until it gets keyboard focus. */}
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={isSelected}
+        aria-label={`Select ${star.full_name}`}
+        className={`select-check ${showCheckbox || isSelected ? "" : "is-concealed"}`}
+        onClick={(e) => {
+          e.stopPropagation()
+          onToggle(e)
+        }}
+      >
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
+          <span style={{ fontSize: "var(--text-xs)", color: "var(--text-muted)" }}>
+            {star.owner.login}
+          </span>
+          <span style={{ color: "var(--text-muted)" }}>/</span>
+          <a
+            href={star.html_url} target="_blank" rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="star-card__name"
+          >
+            {star.name}
+            <ExternalLink size={10} style={{ marginLeft: 4, opacity: 0.5 }} aria-hidden="true" />
+          </a>
+        </div>
+
+        {star.description && (
+          <p style={{
+            fontSize: "var(--text-sm)", color: "var(--text-secondary)", lineHeight: 1.5,
+            marginBottom: 8, display: "-webkit-box", WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical", overflow: "hidden",
           }}>
-            {isSelected && (
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                <path d="M2 6l3 3 5-5" stroke="var(--text-inverse)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            )}
-          </div>
+            {star.description}
+          </p>
         )}
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
-            <span style={{ fontSize: "var(--text-xs)", color: "var(--text-muted)" }}>
-              {star.owner.login}
+
+        <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: "var(--text-xs)", color: "var(--text-muted)" }}>
+          {star.language && (
+            <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              <Circle size={8} fill="var(--text-muted)" stroke="none" />
+              {star.language}
             </span>
-            <span style={{ color: "var(--text-muted)" }}>/</span>
-            <a
-              href={star.html_url} target="_blank" rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              style={{
-                fontFamily: "var(--font-mono)", fontSize: "var(--text-sm)", fontWeight: 600,
-                color: "var(--text-primary)", transition: "color var(--transition-fast)",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = "var(--accent-primary)")}
-              onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-primary)")}
-            >
-              {star.name}
-              <ExternalLink size={10} style={{ marginLeft: 4, opacity: 0.5 }} />
-            </a>
-          </div>
-
-          {star.description && (
-            <p style={{
-              fontSize: "var(--text-sm)", color: "var(--text-secondary)", lineHeight: 1.5,
-              marginBottom: 8, display: "-webkit-box", WebkitLineClamp: 2,
-              WebkitBoxOrient: "vertical", overflow: "hidden",
-            }}>
-              {star.description}
-            </p>
           )}
-
-          <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: "var(--text-xs)", color: "var(--text-muted)" }}>
-            {star.language && (
-              <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                <Circle size={8} fill="var(--text-muted)" stroke="none" />
-                {star.language}
-              </span>
-            )}
-            {star.stargazers_count > 0 && (
-              <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                <Star size={12} /> {star.stargazers_count.toLocaleString()}
-              </span>
-            )}
-          </div>
+          {star.stargazers_count > 0 && (
+            <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              <Star size={12} /> {star.stargazers_count.toLocaleString()}
+            </span>
+          )}
         </div>
       </div>
-    </div>
+    </article>
   )
 }

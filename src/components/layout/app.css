@@ -409,3 +409,133 @@
   font-weight: 800;
   letter-spacing: 0;
 }
+
+/* ── Feed list (Feed page) ── */
+.feed-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-base);
+  animation: fadeInUp 200ms ease-out both;
+}
+.feed-item:hover { border-color: var(--border-default); }
+.feed-item.is-selected { border-color: var(--border-strong); box-shadow: var(--shadow-glow); }
+
+.feed-item__body { flex: 1; min-width: 0; }
+.feed-item__meta { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; flex-wrap: wrap; }
+.feed-item__repo { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); }
+.feed-item__kind { padding: 1px 6px; border-radius: var(--radius-full); font-size: 10px; font-weight: 600; }
+.feed-item__kind--pr { background: rgba(107, 158, 114, 0.15); color: var(--accent-success); }
+.feed-item__kind--issue { background: rgba(107, 131, 160, 0.15); color: var(--accent-neutral); }
+.feed-item__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: color var(--transition-fast);
+}
+.feed-item__title:hover { color: var(--accent-primary); }
+.feed-item__labels { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+.feed-item__label { padding: 1px 6px; border-radius: var(--radius-full); font-size: 10px; }
+.feed-item__time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.feed-bulk__close {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent-danger);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+.feed-bulk__close:hover { background: var(--accent-danger-glow); }
+.feed-bulk__close:disabled { opacity: 0.5; }
+
+/* Selection checkbox shared by the Feed and Stars lists */
+.select-check {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  background: transparent;
+  border: 2px solid var(--border-default);
+  border-radius: var(--radius-sm);
+}
+.is-selected .select-check {
+  color: var(--text-inverse);
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+.select-check:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+/* Out of sight outside selection mode, but still reachable with the Tab key */
+.select-check.is-concealed:not(:focus-visible) {
+  width: 0;
+  border-width: 0;
+  margin-right: -10px;
+  overflow: hidden;
+}
+
+/* ── Star cards (Stars page) ── */
+.star-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: all var(--transition-base);
+}
+.star-card--animated { animation: fadeInUp 250ms ease-out both; }
+.star-card:hover:not(.is-selected) { border-color: var(--border-default); transform: translateY(-1px); }
+.star-card.is-selected { border-color: var(--border-strong); box-shadow: var(--shadow-glow); }
+.star-card .select-check { width: 18px; height: 18px; margin-top: 2px; }
+.star-card .select-check.is-concealed:not(:focus-visible) { width: 0; }
+.star-card__name {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  transition: color var(--transition-fast);
+}
+.star-card__name:hover { color: var(--accent-primary); }
+
+/* Buttons that used JS mouse handlers for their hover look */
+.stars-bulk__unstar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent-primary);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+.stars-bulk__unstar:hover { background: var(--accent-glow); }
+.stars-bulk__unstar:disabled { opacity: 0.5; }
+
+.feed-tab { color: var(--text-secondary); }
+.feed-tab:hover:not(.is-active) { color: var(--text-primary); }
+.feed-tab.is-active { color: var(--accent-primary); }

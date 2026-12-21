@@ -63,11 +63,11 @@ export default function SettingsPage() {
             display: "flex", alignItems: "center", gap: 8,
             padding: "8px 14px", fontSize: "var(--text-sm)", fontWeight: 500,
             color: "var(--text-secondary)", background: "var(--bg-elevated)",
-            border: "1px solid var(--border-subtle)", borderRadius: "var(--radius-md)",
+            borderRadius: "var(--radius-md)",
             transition: "all var(--transition-fast)", cursor: "pointer",
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.borderColor = "var(--border-default)")}
-          onMouseLeave={(e) => (e.currentTarget.style.borderColor = "var(--border-subtle)")}
+          className="hover-outline"
+          aria-expanded={showShortcuts}
         >
           <Keyboard size={16} />
           {showShortcuts ? "Hide" : "View all"}
@@ -142,19 +142,11 @@ export default function SettingsPage() {
           style={{
             display: "flex", alignItems: "center", gap: 8,
             padding: "10px 20px", fontSize: "var(--text-sm)", fontWeight: 600,
-            color: "var(--accent-danger)", background: "var(--accent-danger-glow)",
             border: "1px solid var(--accent-danger-dim)",
             borderRadius: "var(--radius-md)", transition: "all var(--transition-fast)",
             cursor: "pointer",
           }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = "var(--accent-danger)"
-            e.currentTarget.style.color = "var(--text-primary)"
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = "var(--accent-danger-glow)"
-            e.currentTarget.style.color = "var(--accent-danger)"
-          }}
+          className="settings-signout"
         >
           <LogOut size={16} />
           Sign out
