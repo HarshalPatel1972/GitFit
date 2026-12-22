@@ -127,21 +127,7 @@ function ToastItem({
             toast.undoAction?.()
             onDismiss()
           }}
-          style={{
-            fontSize: "var(--text-sm)",
-            fontWeight: 600,
-            color: "var(--accent-primary)",
-            padding: "4px 8px",
-            borderRadius: "var(--radius-sm)",
-            transition: "background var(--transition-fast)",
-            whiteSpace: "nowrap",
-          }}
-          onMouseEnter={(e) =>
-            (e.currentTarget.style.background = "var(--accent-glow)")
-          }
-          onMouseLeave={(e) =>
-            (e.currentTarget.style.background = "transparent")
-          }
+          className="toast__undo"
         >
           Undo
         </button>

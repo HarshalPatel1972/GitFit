@@ -82,19 +82,13 @@ export function Select<T extends string | number>({ value, onChange, options, va
           color: "var(--text-secondary)",
           background: "var(--bg-elevated)",
           borderRadius: isPill ? "var(--radius-full)" : "var(--radius-md)",
-          border: isOpen ? "1px solid var(--accent-primary)" : "1px solid var(--border-subtle)",
           cursor: "pointer",
           whiteSpace: "nowrap",
           transition: "all var(--transition-fast)",
           userSelect: "none",
           width: "100%",
         }}
-        onMouseEnter={(e) => {
-          if (!isOpen) e.currentTarget.style.borderColor = "var(--border-default)"
-        }}
-        onMouseLeave={(e) => {
-          if (!isOpen) e.currentTarget.style.borderColor = "var(--border-subtle)"
-        }}
+        className="select-trigger"
       >
         <span>{selectedOption?.label}</span>
         <ChevronDown
@@ -134,6 +128,9 @@ export function Select<T extends string | number>({ value, onChange, options, va
               <button
                 key={opt.value}
                 type="button"
+                role="option"
+                aria-selected={isSelected}
+                className="select-option"
                 onClick={() => handleSelect(opt.value)}
                 style={{
                   display: "flex",
@@ -146,19 +143,9 @@ export function Select<T extends string | number>({ value, onChange, options, va
                   fontSize: isPill ? "var(--text-xs)" : "var(--text-sm)",
                   fontFamily: "var(--font-body)",
                   fontWeight: isSelected ? 600 : 400,
-                  color: isSelected ? "var(--accent-primary)" : "var(--text-secondary)",
-                  background: isSelected ? "var(--bg-hover)" : "transparent",
                   cursor: "pointer",
                   transition: "all var(--transition-fast)",
                   whiteSpace: "nowrap",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "var(--bg-hover)"
-                  if (!isSelected) e.currentTarget.style.color = "var(--text-primary)"
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = isSelected ? "var(--bg-hover)" : "transparent"
-                  if (!isSelected) e.currentTarget.style.color = "var(--text-secondary)"
                 }}
               >
                 <span>{opt.label}</span>

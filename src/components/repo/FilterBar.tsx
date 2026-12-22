@@ -70,15 +70,9 @@ export function FilterBar({
             background: "var(--bg-elevated)",
             borderRadius: "var(--radius-full)",
             whiteSpace: "nowrap",
-            border: "1px solid var(--border-subtle)",
             transition: "all var(--transition-fast)",
           }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.borderColor = "var(--border-default)"
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.borderColor = "var(--border-subtle)"
-          }}
+          className="hover-outline"
         >
           Select All
         </button>

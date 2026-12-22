@@ -19,6 +19,7 @@ import { RepoCard, RepoCardSkeleton } from "@/components/repo/RepoCard"
 import { FilterBar } from "@/components/repo/FilterBar"
 import { BulkActionBar } from "@/components/repo/BulkActionBar"
 import { BulkDeleteConfirm } from "@/components/repo/BulkDeleteConfirm"
+import { hasDeleteAccess, requestDeleteAccess } from "@/lib/actions/access"
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
 import { BulkTopicEditor } from "@/components/repo/BulkTopicEditor"
 import { BulkRenameModal } from "@/components/repo/BulkRenameModal"
@@ -76,6 +77,7 @@ export default function DashboardPage() {
   )
 
   const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [showDeleteAccess, setShowDeleteAccess] = useState(false)
   const [visibilityConfirm, setVisibilityConfirm] = useState<"private" | "public" | null>(null)
   const [showTopicEditor, setShowTopicEditor] = useState(false)
   const [showRenameModal, setShowRenameModal] = useState(false)
@@ -370,9 +372,44 @@ export default function DashboardPage() {
         onPublicize={() => setVisibilityConfirm("public")}
         onTag={() => setShowTopicEditor(true)}
         onRename={() => setShowRenameModal(true)}
-        onDelete={() => setShowDeleteModal(true)}
+        onDelete={async () => {
+          // Delete permission isn't asked for at sign-in; check before showing the delete flow
+          let allowed = true
+          try {
+            allowed = await hasDeleteAccess()
+          } catch {
+            // If the check fails, let GitHub decide when the delete runs
+          }
+          if (allowed) setShowDeleteModal(true)
+          else setShowDeleteAccess(true)
+        }}
         onDismiss={deselectAll}
       />
+
+      {/* Ask for GitHub's delete permission the first time someone deletes */}
+      {showDeleteAccess && (
+        <ConfirmDialog
+          title="Allow GitFit to delete repositories?"
+          confirmLabel="Continue to GitHub"
+          onCancel={() => setShowDeleteAccess(false)}
+          onConfirm={async () => {
+            setShowDeleteAccess(false)
+            try {
+              await requestDeleteAccess()
+            } catch (error) {
+              // A redirect to GitHub is the expected outcome; anything else is a real failure
+              if (isRedirect(error)) throw error
+              addToast({ type: "error", message: "Could not reach GitHub. Please try again." })
+            }
+          }}
+        >
+          <p>
+            GitFit doesn&apos;t ask for permission to delete repositories when you sign in. GitHub
+            will ask you to allow it once, then bring you back here. Your selection will be cleared,
+            so select the repositories again to delete them.
+          </p>
+        </ConfirmDialog>
+      )}
 
       {/* Delete confirm modal */}
       {showDeleteModal && (
@@ -533,4 +570,9 @@ function describeFailures(result: BulkActionResult): string {
   ]
     .filter(Boolean)
     .join(" ")
+}
+
+function isRedirect(error: unknown): boolean {
+  const digest = (error as { digest?: unknown } | null)?.digest
+  return typeof digest === "string" && digest.startsWith("NEXT_REDIRECT")
 }

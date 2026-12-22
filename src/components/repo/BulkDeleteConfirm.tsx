@@ -166,16 +166,10 @@ export function BulkDeleteConfirm({
               fontWeight: 600,
               color: "var(--text-secondary)",
               background: "var(--bg-surface)",
-              border: "1px solid var(--border-default)",
               borderRadius: "var(--radius-md)",
               transition: "all var(--transition-fast)",
             }}
-            onMouseEnter={(e) =>
-              (e.currentTarget.style.borderColor = "var(--border-strong)")
-            }
-            onMouseLeave={(e) =>
-              (e.currentTarget.style.borderColor = "var(--border-default)")
-            }
+            className="hover-outline hover-outline--strong"
           >
             Cancel
           </button>

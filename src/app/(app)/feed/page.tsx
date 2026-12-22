@@ -175,18 +175,13 @@ export default function FeedPage() {
           <button
             key={t.key}
             onClick={() => { setTab(t.key); deselectAll() }}
+            className={`feed-tab ${tab === t.key ? "is-active" : ""}`}
+            aria-pressed={tab === t.key}
             style={{
               padding: "8px 16px", fontSize: "var(--text-sm)", fontWeight: tab === t.key ? 600 : 400,
-              color: tab === t.key ? "var(--accent-primary)" : "var(--text-secondary)",
               borderBottom: tab === t.key ? "2px solid var(--accent-primary)" : "2px solid transparent",
               transition: "all var(--transition-fast)",
               background: "transparent",
-            }}
-            onMouseEnter={(e) => {
-              if (tab !== t.key) e.currentTarget.style.color = "var(--text-primary)"
-            }}
-            onMouseLeave={(e) => {
-              if (tab !== t.key) e.currentTarget.style.color = "var(--text-secondary)"
             }}
           >
             {t.label} {t.count !== undefined && (
@@ -328,14 +323,7 @@ export default function FeedPage() {
           <button
             onClick={() => setShowCloseConfirm(true)}
             disabled={bulkLoading}
-            style={{
-              display: "flex", alignItems: "center", gap: 5,
-              padding: "6px 14px", fontSize: "var(--text-sm)", fontWeight: 600,
-              color: "var(--accent-danger)", borderRadius: "var(--radius-md)",
-              transition: "all var(--transition-fast)", opacity: bulkLoading ? 0.5 : 1,
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = "var(--accent-danger-glow)")}
-            onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+            className="feed-bulk__close"
           >
             <MessageSquare size={15} /> Close Issues
           </button>
@@ -394,51 +382,36 @@ function FeedItemCard({
   onToggle: (e: React.MouseEvent) => void; delay?: number;
 }) {
   const timeSince = getTimeSince(item.updated_at)
+  const kind = item.type === "pr" ? "pull request" : "issue"
 
   return (
-    <div
+    <article
+      className={`feed-item ${isSelected ? "is-selected" : ""}`}
+      style={{ animationDelay: `${delay}ms` }}
       onClick={onToggle}
-      style={{
-        background: "var(--bg-surface)",
-        border: `1px solid ${isSelected ? "var(--border-strong)" : "var(--border-subtle)"}`,
-        borderRadius: "var(--radius-md)", padding: "12px 16px", cursor: "pointer",
-        transition: "all var(--transition-base)",
-        boxShadow: isSelected ? "var(--shadow-glow)" : "none",
-        display: "flex", alignItems: "center", gap: 12,
-        animation: `fadeInUp 200ms ease-out ${delay}ms both`,
-      }}
-      onMouseEnter={(e) => {
-        if (!isSelected) e.currentTarget.style.borderColor = "var(--border-default)"
-      }}
-      onMouseLeave={(e) => {
-        if (!isSelected) e.currentTarget.style.borderColor = "var(--border-subtle)"
-      }}
     >
-      {showCheckbox && (
-        <div style={{
-          width: 16, height: 16, borderRadius: "var(--radius-sm)", flexShrink: 0,
-          border: `2px solid ${isSelected ? "var(--accent-primary)" : "var(--border-default)"}`,
-          background: isSelected ? "var(--accent-primary)" : "transparent",
-          display: "flex", alignItems: "center", justifyContent: "center",
-        }}>
-          {isSelected && (
-            <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
-              <path d="M2 6l3 3 5-5" stroke="var(--text-inverse)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          )}
-        </div>
-      )}
+      {/* A real checkbox control, so keyboard and screen reader users can select items too.
+          Outside selection mode it stays out of sight until it gets keyboard focus. */}
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={isSelected}
+        aria-label={`Select ${kind} #${item.number} in ${item.repo.full_name}: ${item.title}`}
+        className={`select-check ${showCheckbox || isSelected ? "" : "is-concealed"}`}
+        onClick={(e) => {
+          e.stopPropagation()
+          onToggle(e)
+        }}
+      >
+        <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
 
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 3, flexWrap: "wrap" }}>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)", color: "var(--text-muted)" }}>
-            {item.repo.full_name}
-          </span>
-          <span style={{
-            padding: "1px 6px", borderRadius: "var(--radius-full)", fontSize: 10, fontWeight: 600,
-            background: item.type === "pr" ? "rgba(107, 158, 114, 0.15)" : "rgba(107, 131, 160, 0.15)",
-            color: item.type === "pr" ? "var(--accent-success)" : "var(--accent-neutral)",
-          }}>
+      <div className="feed-item__body">
+        <div className="feed-item__meta">
+          <span className="feed-item__repo">{item.repo.full_name}</span>
+          <span className={`feed-item__kind feed-item__kind--${item.type === "pr" ? "pr" : "issue"}`}>
             {item.type === "pr" ? "PR" : "Issue"} #{item.number}
           </span>
         </div>
@@ -446,22 +419,16 @@ function FeedItemCard({
         <a
           href={item.html_url} target="_blank" rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          style={{
-            fontSize: "var(--text-sm)", fontWeight: 600, color: "var(--text-primary)",
-            transition: "color var(--transition-fast)", display: "inline-flex", alignItems: "center", gap: 4,
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = "var(--accent-primary)")}
-          onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-primary)")}
+          className="feed-item__title"
         >
           {item.title}
-          <ExternalLink size={10} style={{ opacity: 0.4 }} />
+          <ExternalLink size={10} style={{ opacity: 0.4 }} aria-hidden="true" />
         </a>
 
         {item.labels.length > 0 && (
-          <div style={{ display: "flex", gap: 4, marginTop: 4, flexWrap: "wrap" }}>
+          <div className="feed-item__labels">
             {item.labels.slice(0, 4).map((label) => (
-              <span key={label.name} style={{
-                padding: "1px 6px", borderRadius: "var(--radius-full)", fontSize: 10,
+              <span key={label.name} className="feed-item__label" style={{
                 background: `#${label.color}22`, color: `#${label.color}`,
                 border: `1px solid #${label.color}44`,
               }}>
@@ -472,14 +439,11 @@ function FeedItemCard({
         )}
       </div>
 
-      <div style={{
-        display: "flex", alignItems: "center", gap: 4, fontSize: "var(--text-xs)",
-        color: "var(--text-muted)", whiteSpace: "nowrap", flexShrink: 0,
-      }}>
-        <Clock size={11} />
+      <div className="feed-item__time">
+        <Clock size={11} aria-hidden="true" />
         {timeSince}
       </div>
-    </div>
+    </article>
   )
 }
 

@@ -128,18 +128,7 @@ export function BulkActionBar({
       <button
         aria-label="Clear selection"
         onClick={onDismiss}
-        style={{
-          color: "var(--text-muted)",
-          padding: 4,
-          display: "flex",
-          transition: "color var(--transition-fast)",
-        }}
-        onMouseEnter={(e) =>
-          (e.currentTarget.style.color = "var(--text-secondary)")
-        }
-        onMouseLeave={(e) =>
-          (e.currentTarget.style.color = "var(--text-muted)")
-        }
+        className="bulk-bar__dismiss"
       >
         <X size={16} />
       </button>
@@ -173,33 +162,12 @@ function ActionBtn({
   danger?: boolean
   disabled?: boolean
 }) {
-  const baseColor = danger ? "var(--accent-danger)" : "var(--text-secondary)"
-  const hoverBg = danger ? "var(--accent-danger-glow)" : "var(--bg-hover)"
-
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={disabled}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 5,
-        padding: "6px 10px",
-        fontSize: "var(--text-xs)",
-        fontWeight: 600,
-        letterSpacing: "0.02em",
-        color: baseColor,
-        borderRadius: "var(--radius-md)",
-        transition: "all var(--transition-fast)",
-        whiteSpace: "nowrap",
-        opacity: disabled ? 0.5 : 1,
-      }}
-      onMouseEnter={(e) => {
-        if (!disabled) e.currentTarget.style.background = hoverBg
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.background = "transparent"
-      }}
+      className={`bulk-bar__action ${danger ? "is-danger" : ""}`}
     >
       {icon}
       {label}

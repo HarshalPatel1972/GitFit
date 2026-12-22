@@ -56,8 +56,9 @@ export default function PrivacyPage() {
           visibility, rename, add topics, close issues, unstar).
         </li>
         <li>
-          <code>delete_repo</code>: only used when you explicitly delete repositories and confirm
-          it.
+          <code>delete_repo</code>: not asked for when you sign in. GitHub asks you for it
+          separately the first time you delete repositories, and it is only used when you delete
+          repositories and confirm it.
         </li>
         <li>
           <code>read:org</code>: show issues and repositories from organizations you belong to.
